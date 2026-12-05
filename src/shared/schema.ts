@@ -31,6 +31,9 @@ export const TicketSchema = z.object({
     .min(20, "Description must be at least 10 characters")
     .max(5000, "Description cannot exceed 5000 characters"),
 
+  status: TicketStatusSchema,
+  priority: TicketPrioritySchema,
+
   assignee: z.string().trim().min(1).nullable(),
   tags: z.array(z.string().trim().min(1).max(24)).max(8),
 
