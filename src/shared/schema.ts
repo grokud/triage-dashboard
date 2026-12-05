@@ -1,0 +1,66 @@
+import z from "zod";
+
+export const TicketStatusSchema = z.enum([
+  "triage",
+  "in_progress",
+  "blocked",
+  "resolved",
+]);
+
+export const TicketPrioritySchema = z.enum([
+  "low",
+  "medium",
+  "high",
+  "critical",
+]);
+
+export const TICKET_STATUS = TicketStatusSchema.options;
+export const TICKET_PRIORITY = TicketPrioritySchema.options;
+
+export const TicketSchema = z.object({
+  id: z.string().min(1),
+  title: z
+    .string()
+    .trim()
+    .min(5, "Title must be at least 5 characters")
+    .max(120, "Title cannot exceed 120 characters"),
+
+  description: z
+    .string()
+    .trim()
+    .min(20, "Description must be at least 10 characters")
+    .max(5000, "Description cannot exceed 5000 characters"),
+
+  assignee: z.string().trim().min(1).nullable(),
+  tags: z.array(z.string().trim().min(1).max(24)).max(8),
+
+  createdAt: z.iso.datetime(),
+  updatedAt: z.iso.datetime(),
+});
+
+export const CreateTicketSchema = z.object({
+  title: TicketSchema.shape.title,
+  description: TicketSchema.shape.description,
+
+  // default assigned to the rest
+  status: TicketStatusSchema.default("triage"),
+  priority: TicketPrioritySchema.default("medium"),
+  assignee: z.string().trim().min(1).nullable().default(null),
+  tags: z.array(z.string().trim().min(1).max(24)).max(8).default([]),
+});
+
+export const UpdateTicketSchema = CreateTicketSchema.partial().refine(
+  (data) => Object.keys(data).length > 0,
+  { message: "At least one field must be provided for update" },
+);
+
+export const TicketListResponseSchema = z.object({
+  tickets: z.array(TicketSchema),
+});
+
+export type TicketStatus = z.infer<typeof TicketStatusSchema>;
+export type TicketPriority = z.infer<typeof TicketPrioritySchema>;
+export type Ticket = z.infer<typeof TicketSchema>;
+export type CreateTicketInput = z.input<typeof CreateTicketSchema>;
+export type CreateTicketOutput = z.output<typeof CreateTicketSchema>;
+export type UpdateTicket = z.infer<typeof UpdateTicketSchema>;
