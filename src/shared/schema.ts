@@ -42,7 +42,7 @@ export const CreateTicketSchema = z.object({
   title: TicketSchema.shape.title,
   description: TicketSchema.shape.description,
 
-  // default assigned to the rest
+  // defaults assigned to the rest
   status: TicketStatusSchema.default("triage"),
   priority: TicketPrioritySchema.default("medium"),
   assignee: z.string().trim().min(1).nullable().default(null),
@@ -58,9 +58,10 @@ export const TicketListResponseSchema = z.object({
   tickets: z.array(TicketSchema),
 });
 
+// types infered from zod schemas
 export type TicketStatus = z.infer<typeof TicketStatusSchema>;
 export type TicketPriority = z.infer<typeof TicketPrioritySchema>;
 export type Ticket = z.infer<typeof TicketSchema>;
 export type CreateTicketInput = z.input<typeof CreateTicketSchema>;
-export type CreateTicketOutput = z.output<typeof CreateTicketSchema>;
+export type CreateTicketParsed = z.output<typeof CreateTicketSchema>;
 export type UpdateTicket = z.infer<typeof UpdateTicketSchema>;
