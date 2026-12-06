@@ -231,3 +231,7 @@ function removeUndefined<T extends object>(value: T): Partial<T> {
     Object.entries(value).filter(([, item]) => item !== undefined),
   ) as Partial<T>;
 }
+
+export function deleteTicket(id: string): boolean {
+  return store.delete(id);
+}
