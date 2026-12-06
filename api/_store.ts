@@ -197,5 +197,37 @@ export function createTicket(input: CreateTicketParsed): Ticket {
   };
 
   store.set(newTicket.id, newTicket);
-  return newTicket;
+  return {
+    ...newTicket,
+    tags: [...newTicket.tags],
+  };
+}
+
+// update parts of existing ticket
+export function updateTicket(
+  id: string,
+  patch: UpdateTicketInput,
+): Ticket | null {
+  const existing = store.get(id);
+  if (!existing) {
+    return null;
+  }
+
+  const updated: Ticket = {
+    ...existing,
+    ...removeUndefined(patch),
+    tags: patch.tags ? [...patch.tags] : existing.tags,
+    updatedAt: new Date().toISOString(),
+  };
+
+  store.set(id, updated);
+
+  return updated;
+}
+
+// helper to remove undefined properties
+function removeUndefined<T extends object>(value: T): Partial<T> {
+  return Object.fromEntries(
+    Object.entries(value).filter(([, item]) => item !== undefined),
+  ) as Partial<T>;
 }
