@@ -7,6 +7,17 @@ export default async function handler(
   req: VercelRequest,
   res: VercelResponse,
 ): Promise<void> {
+  // Reject unsupposted HTTP methods
+  if (req.method !== "GET" && req.method !== "POST") {
+    res.setHeader("Allow", "GET, POST");
+
+    res.status(405).json({
+      error: `Method ${req.method ?? "UNKNOWN"} Not Allowed`,
+    });
+
+    return;
+  }
+
   // simulate network latency
   await simulateLatency(300);
 
@@ -42,10 +53,4 @@ export default async function handler(
     res.status(201).json({ ticket });
     return;
   }
-
-  // Reject unsupposted HTTP methods
-  res.setHeader("Allow", "GET, POST");
-  res.status(405).json({
-    error: `Method ${req.method ?? "UNKNOWN"} Not Allowed`,
-  });
 }
