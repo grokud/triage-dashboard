@@ -2,6 +2,7 @@ import type {
   Ticket,
   CreateTicketParsed,
   CreateTicketInput,
+  UpdateTicketInput,
 } from "../src/shared/schema.ts";
 
 // realistic seed data to work with
