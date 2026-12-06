@@ -179,7 +179,7 @@ export function listTickets(): Ticket[] {
 }
 
 export function createTicket(input: CreateTicketParsed): Ticket {
-  const currentTicketNum = globalForStore.nextTicketNumber;
+  const currentTicketNum = globalForStore.nextTicketNumber!;
   globalForStore.nextTicketNumber = currentTicketNum + 1;
 
   const now = new Date().toISOString();
