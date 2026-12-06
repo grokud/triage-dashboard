@@ -67,4 +67,4 @@ export type TicketPriority = z.infer<typeof TicketPrioritySchema>;
 export type Ticket = z.infer<typeof TicketSchema>;
 export type CreateTicketInput = z.input<typeof CreateTicketSchema>;
 export type CreateTicketParsed = z.output<typeof CreateTicketSchema>;
-export type UpdateTicket = z.infer<typeof UpdateTicketSchema>;
+export type UpdateTicketInput = z.infer<typeof UpdateTicketSchema>;
