@@ -152,3 +152,50 @@ const INITIAL_TICKETS: Ticket[] = [
     updatedAt: "2026-12-04T08:45:00.000Z",
   },
 ];
+
+const globalForStore = globalThis as unknown as {
+  ticketStore?: Map<string, Ticket>;
+  nextTicketNumber?: number;
+};
+
+globalForStore.ticketStore ??= new Map(
+  INITIAL_TICKETS.map((ticket) => [ticket.id, ticket]),
+);
+
+globalForStore.nextTicketNumber ??= 1013;
+
+const store = globalForStore.ticketStore;
+
+// simulate real-world network latency
+export function simulateLatency(ms = 300): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+export function listTickets(): Ticket[] {
+  return Array.from(store.values(), (ticket) => ({
+    ...ticket,
+    tags: [...ticket.tags],
+  }));
+}
+
+export function createTicket(input: CreateTicketParsed): Ticket {
+  const currentTicketNum = globalForStore.nextTicketNumber;
+  globalForStore.nextTicketNumber = currentTicketNum + 1;
+
+  const now = new Date().toISOString();
+
+  const newTicket: Ticket = {
+    id: `INC-${currentTicketNum}`,
+    title: input.title,
+    description: input.description,
+    status: input.status,
+    priority: input.priority,
+    assignee: input.assignee,
+    tags: [...input.tags],
+    createdAt: now,
+    updatedAt: now,
+  };
+
+  store.set(newTicket.id, newTicket);
+  return newTicket;
+}
