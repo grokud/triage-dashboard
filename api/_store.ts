@@ -1,7 +1,6 @@
 import type {
   Ticket,
   CreateTicketParsed,
-  CreateTicketInput,
   UpdateTicketInput,
 } from "../src/shared/schema.ts";
 
