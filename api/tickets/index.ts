@@ -46,6 +46,8 @@ export default async function handler(
         error: "Validation error",
         details: z.flattenError(parsed.error).fieldErrors,
       });
+
+      return;
     }
 
     const ticket = createTicket(parsed.data);
