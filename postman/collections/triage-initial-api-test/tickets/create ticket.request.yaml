@@ -1,0 +1,14 @@
+$kind: http-request
+url: "{{baseUrl}}/tickets"
+method: POST
+body:
+  type: json
+  content: |-
+    {
+        "title": "Investigate elevated 502 errors on EU-West ingress",
+        "description": "Nginx upstream keepalive timeout is shorter than ALB idle timeout.",
+        "priority": "high",
+        "assignee": "Maya Lin",
+        "tags": ["networking", "eu-west"]
+    }
+order: 3000
