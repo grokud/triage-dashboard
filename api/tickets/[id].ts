@@ -80,7 +80,7 @@ export default async function handler(
       return;
     }
 
-    res.status(204).end();
+    res.status(200).json({ deletedId: id });
     return;
   }
 }

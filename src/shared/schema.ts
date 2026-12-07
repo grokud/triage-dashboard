@@ -61,6 +61,10 @@ export const TicketListResponseSchema = z.object({
   tickets: z.array(TicketSchema),
 });
 
+export const SingleTicketResponseSchema = z.object({
+  tickets: TicketSchema,
+});
+
 // types infered from zod schemas
 export type TicketStatus = z.infer<typeof TicketStatusSchema>;
 export type TicketPriority = z.infer<typeof TicketPrioritySchema>;
@@ -68,3 +72,5 @@ export type Ticket = z.infer<typeof TicketSchema>;
 export type CreateTicketInput = z.input<typeof CreateTicketSchema>;
 export type CreateTicketParsed = z.output<typeof CreateTicketSchema>;
 export type UpdateTicketInput = z.infer<typeof UpdateTicketSchema>;
+export type TicketListResponse = z.infer<typeof TicketListResponseSchema>;
+export type SingleTicketResponse = z.infer<typeof SingleTicketResponseSchema>;
