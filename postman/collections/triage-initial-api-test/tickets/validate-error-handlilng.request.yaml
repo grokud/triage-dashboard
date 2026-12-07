@@ -1,0 +1,11 @@
+$kind: http-request
+url: "{{baseUrl}}/tickets"
+method: POST
+body:
+  type: json
+  content: |-
+    {
+        "title": "Bad",
+        "description": "Short"
+    }
+order: 2000
