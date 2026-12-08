@@ -1,3 +1,12 @@
+@import "tailwindcss";
+
+@layer base {
+  body {
+    @apply bg-slate-950 text-slate-100 antialiased selection:bg-indigo-500/30;
+  }
+}
+
+/*
 :root {
   --text: #6b6375;
   --text-h: #08060d;
@@ -109,3 +118,4 @@ code {
   padding: 4px 8px;
   background: var(--code-bg);
 }
+*/
