@@ -11,7 +11,7 @@ interface AppShellProps {
   children: ReactNode;
 }
 
-export function ApiShell({
+export function AppShell({
   activeView,
   onViewChange,
   onCreateClick,
