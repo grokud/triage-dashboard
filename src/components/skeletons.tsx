@@ -2,7 +2,7 @@ interface TableSkeletonProps {
   rows?: number;
 }
 
-export function TabelSkeleton({ rows = 6 }: TableSkeletonProps) {
+export function TableSkeleton({ rows = 6 }: TableSkeletonProps) {
   // keep placeholders predictable
   const rowCount = Number.isFinite(rows) ? Math.min(20, Math.max(1, Math.floor(rows))) : 6;
 
