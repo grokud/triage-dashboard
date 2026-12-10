@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { fetchTickets, updateTicket } from "../api/client.ts";
+import { fetchTickets, updateTicket } from "./lib/client.ts";
 import { AppShell, type WorkspaceView } from "./components/AppShell.tsx";
 import { MetricsBar } from "./components/MetricsBar.tsx";
 import { TableSkeleton } from "./components/skeletons.tsx";
