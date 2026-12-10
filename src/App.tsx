@@ -178,7 +178,7 @@ function App() {
             />
           ) : (
             <div className="rounded-xl border border-dashed border-slate-800 bg-slate-900/30 p-12 text-center text-sm text-slate-400">
-              Sprint Board view will be implemented. Switch back to (" ")
+              Sprint Board view will be implemented. Switch back to{" "}
               <button
                 type="button"
                 onClick={() => handleViewChange("table")}
