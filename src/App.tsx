@@ -1,122 +1,197 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
+import { useCallback, useEffect, useState } from "react";
+import { fetchTickets, updateTicket } from "../api/client.ts";
+import { AppShell, type WorkspaceView } from "./components/AppShell.tsx";
+import { MetricsBar } from "./components/MetricsBar.tsx";
+import { TableSkeleton } from "./components/skeletons.tsx";
+import { ErrorBanner, EmptyState } from "./components/stateBanners.tsx";
+import { TriageTable } from "./components/TriageTable.tsx";
+import type { Ticket, TicketStatus } from "./shared/schema.ts";
 
-function App() {
-  const [count, setCount] = useState(0)
+type LoadResult =
+  | {
+      requestKey: string;
+      status: "success";
+    }
+  | {
+      requestKey: string;
+      status: "error";
+      error: Error;
+    };
 
-  return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.tsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
+// Read active view from the URL
+function getWorkspaceView(): WorkspaceView {
+  const params = new URLSearchParams(window.location.search);
 
-      <div className="ticks"></div>
-
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
-
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
-  )
+  return params.get("view") === "board" ? "board" : "table";
 }
 
-export default App
+function App() {
+  const [tickets, setTickets] = useState<Ticket[]>([]);
+  const [loadResult, setLoadResult] = useState<LoadResult | null>(null);
+  const [mutationError, setMutationError] = useState<Error | null>(null);
+  const [pendingIds, setPendingIds] = useState<Set<string>>(new Set());
+  const [activeView, setActiveView] = useState<WorkspaceView>(getWorkspaceView);
+  const [simulateFail, setSimulateFail] = useState(false);
+  const [retryCount, setRetryCount] = useState(0);
+
+  const shouldSimulateFail = import.meta.env.DEV && simulateFail;
+
+  // Identify the currently requested data.
+  const requestKey = `${retryCount}:${shouldSimulateFail}`;
+
+  // Derive the loading state from the current request result.
+  const currentLoadResult = loadResult?.requestKey === requestKey ? loadResult : null;
+
+  const loadState = currentLoadResult?.status ?? "loading";
+
+  const loadError = currentLoadResult?.status === "error" ? currentLoadResult.error : null;
+
+  // Keep React state synchronized with browser navigation
+  useEffect(() => {
+    const handlePopState = () => setActiveView(getWorkspaceView());
+
+    window.addEventListener("popstate", handlePopState);
+
+    return () => window.removeEventListener("popstate", handlePopState);
+  }, []);
+
+  // update the URL and React state when the user selects view
+  const handleViewChange = useCallback((view: WorkspaceView) => {
+    const url = new URL(window.location.href);
+
+    if (view === "table") {
+      url.searchParams.delete("view");
+    } else {
+      url.searchParams.set("view", view);
+    }
+
+    window.history.pushState(window.history.state, "", url);
+    setActiveView(view);
+  }, []);
+
+  // Fetch tickets whenever the request key changes
+  useEffect(() => {
+    const controller = new AbortController();
+
+    async function loadTickets(): Promise<void> {
+      try {
+        const data = await fetchTickets({
+          signal: controller.signal,
+          simulateFail: shouldSimulateFail,
+        });
+
+        if (controller.signal.aborted) return;
+
+        setTickets(data);
+        setLoadResult({
+          requestKey,
+          status: "success",
+        });
+      } catch (err: unknown) {
+        if (controller.signal.aborted || (err instanceof Error && err.name === "AbortError")) {
+          return;
+        }
+
+        const error = err instanceof Error ? err : new Error("Failed to load tickets");
+
+        setLoadResult({
+          requestKey,
+          status: "error",
+          error,
+        });
+      }
+    }
+
+    void loadTickets();
+
+    return () => {
+      controller.abort();
+    };
+  }, [requestKey, shouldSimulateFail]);
+
+  const handleRetry = useCallback(() => {
+    setRetryCount((count) => count + 1);
+  }, []);
+
+  // update waits for server confirmation
+  const handleStatusChange = async (ticketId: string, nextStatus: TicketStatus): Promise<void> => {
+    // prevent concurrent updates for the same ticket
+    if (pendingIds.has(ticketId)) {
+      return;
+    }
+
+    setMutationError(null);
+    setPendingIds((prev) => new Set(prev).add(ticketId));
+
+    try {
+      const updated = await updateTicket(
+        ticketId,
+        { status: nextStatus },
+        { simulateFail: shouldSimulateFail },
+      );
+
+      setTickets((prev) => prev.map((ticket) => (ticket.id === ticketId ? updated : ticket)));
+    } catch (err: unknown) {
+      setMutationError(err instanceof Error ? err : new Error("Failed to update ticket status"));
+    } finally {
+      setPendingIds((prev) => {
+        const next = new Set(prev);
+        next.delete(ticketId);
+        return next;
+      });
+    }
+  };
+
+  return (
+    <AppShell
+      activeView={activeView}
+      onViewChange={handleViewChange}
+      onCreateClick={() => {
+        // Replace with creatTicketModal
+        window.alert("creatTicketModal will be build");
+      }}
+      simulateFail={shouldSimulateFail}
+      onToggleSimulateFail={() => setSimulateFail((prev) => !prev)}
+    >
+      <MetricsBar tickets={tickets} />
+
+      {mutationError && (
+        <ErrorBanner error={mutationError} onDismiss={() => setMutationError(null)} />
+      )}
+
+      {/* main content states */}
+      {loadState === "loading" && <TableSkeleton rows={5} />}
+
+      {loadState === "error" && loadError && (
+        <ErrorBanner error={loadError} onRetry={handleRetry} />
+      )}
+
+      {loadState === "success" && tickets.length === 0 && <EmptyState variant="no-data" />}
+
+      {loadState === "success" && tickets.length > 0 && (
+        <>
+          {activeView === "table" ? (
+            <TriageTable
+              tickets={tickets}
+              pendingIds={pendingIds}
+              onStatusChange={handleStatusChange}
+            />
+          ) : (
+            <div className="rounded-xl border border-dashed border-slate-800 bg-slate-900/30 p-12 text-center text-sm text-slate-400">
+              Sprint Board view will be implemented. Switch back to (" ")
+              <button
+                type="button"
+                onClick={() => handleViewChange("table")}
+                className="font-medium text-indigo-400 underline hover:text-indigo-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400"
+              >
+                Table View
+              </button>
+            </div>
+          )}
+        </>
+      )}
+    </AppShell>
+  );
+}
+
+export default App;
