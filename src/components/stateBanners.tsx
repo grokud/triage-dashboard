@@ -1,5 +1,5 @@
 import { Inbox, Search } from "lucide-react";
-import type { ApiError } from "../../api/client.ts";
+import type { ApiError } from "../lib/client.ts";
 
 interface ErrorBannerProps {
   error: ApiError | Error;
