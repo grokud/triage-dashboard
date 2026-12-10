@@ -11,7 +11,7 @@ interface ErrorBoundaryState {
 
 export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState> {
   public override state: ErrorBoundaryState = {
-    hasError: true,
+    hasError: false,
     errorMessage: null,
   };
 
@@ -36,7 +36,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
   public override render(): ReactNode {
     if (this.state.hasError) {
       return (
-        <div className="flex min-h-screen item-center justify-center bg-slate-950 p-6">
+        <div className="flex min-h-screen items-center justify-center bg-slate-950 p-6">
           <div
             role="alert"
             className="w-full max-w-md rounded-xl border border-rose-500/30 bg-slate-900 p-6 shadow-xl"
