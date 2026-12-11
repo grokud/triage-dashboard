@@ -31,10 +31,18 @@ export const TicketSchema = z.object({
   updatedAt: z.iso.datetime(),
 });
 
-export const CreateTicketSchema = z.object({
+// reusable field schema
+const ticketFields = {
   title: TicketSchema.shape.title,
   description: TicketSchema.shape.description,
+  status: TicketStatusSchema,
+  priority: TicketPrioritySchema,
+  assignee: z.string().trim().min(1).nullable(),
+  tags: z.array(z.string().trim().min(1).max(24)).max(8),
+};
 
+export const CreateTicketSchema = z.object({
+  ...ticketFields,
   // defaults assigned to the rest
   status: TicketStatusSchema.default("triage"),
   priority: TicketPrioritySchema.default("medium"),
