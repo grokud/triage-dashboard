@@ -1,18 +1,8 @@
 import z from "zod";
 
-export const TicketStatusSchema = z.enum([
-  "triage",
-  "in_progress",
-  "blocked",
-  "resolved",
-]);
+export const TicketStatusSchema = z.enum(["triage", "in_progress", "blocked", "resolved"]);
 
-export const TicketPrioritySchema = z.enum([
-  "low",
-  "medium",
-  "high",
-  "critical",
-]);
+export const TicketPrioritySchema = z.enum(["low", "medium", "high", "critical"]);
 
 export const TICKET_STATUS = TicketStatusSchema.options;
 export const TICKET_PRIORITY = TicketPrioritySchema.options;
@@ -62,7 +52,7 @@ export const TicketListResponseSchema = z.object({
 });
 
 export const SingleTicketResponseSchema = z.object({
-  tickets: TicketSchema,
+  ticket: TicketSchema,
 });
 
 // types infered from zod schemas

@@ -155,12 +155,12 @@ export async function fetchTickets(options?: {
 
 // Create a ticket
 export async function createTicket(input: CreateTicketInput): Promise<Ticket> {
-  const data = await request("api/tickets", SingleTicketResponseSchema, {
+  const data = await request("/api/tickets", SingleTicketResponseSchema, {
     method: "POST",
     body: JSON.stringify(input),
   });
 
-  return data.tickets;
+  return data.ticket;
 }
 
 // Partially update a ticket
@@ -180,12 +180,12 @@ export async function updateTicket(
     },
   );
 
-  return data.tickets;
+  return data.ticket;
 }
 
 // Delete a ticket
 export async function deleteTicket(id: string): Promise<string> {
-  const data = await request(`api/tickets/${encodeURIComponent(id)}`, DeleteTicketResponseSchema, {
+  const data = await request(`/api/tickets/${encodeURIComponent(id)}`, DeleteTicketResponseSchema, {
     method: "DELETE",
   });
 
