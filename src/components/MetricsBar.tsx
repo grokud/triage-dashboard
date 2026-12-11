@@ -54,7 +54,7 @@ export function MetricsBar({ tickets }: MetricsBarProps) {
     },
     {
       id: "critical",
-      label: "Open Pritical",
+      label: "Open Critical",
       value: criticalOpenCount,
       accent: criticalOpenCount > 0 ? "text-rose-400" : "text-slate-400",
     },
