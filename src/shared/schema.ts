@@ -18,7 +18,7 @@ export const TicketSchema = z.object({
   description: z
     .string()
     .trim()
-    .min(20, "Description must be at least 10 characters")
+    .min(20, "Description must be at least 20 characters")
     .max(5000, "Description cannot exceed 5000 characters"),
 
   status: TicketStatusSchema,
@@ -31,10 +31,18 @@ export const TicketSchema = z.object({
   updatedAt: z.iso.datetime(),
 });
 
-export const CreateTicketSchema = z.object({
+// reusable field schema
+const ticketFields = {
   title: TicketSchema.shape.title,
   description: TicketSchema.shape.description,
+  status: TicketStatusSchema,
+  priority: TicketPrioritySchema,
+  assignee: z.string().trim().min(1).nullable(),
+  tags: z.array(z.string().trim().min(1).max(24)).max(8),
+};
 
+export const CreateTicketSchema = z.object({
+  ...ticketFields,
   // defaults assigned to the rest
   status: TicketStatusSchema.default("triage"),
   priority: TicketPrioritySchema.default("medium"),
