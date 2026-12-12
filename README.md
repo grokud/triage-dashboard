@@ -13,7 +13,7 @@ The project tries to mimic a typical workflow that team of engineers developing 
 
 ## Run locally
 
-1. Installation
+#### Installation
 
 ```sh
 git clone git@github.com:grokud/triage-dashboard.git
@@ -22,7 +22,7 @@ pnpm install
 pnpm i -g vercel
 ```
 
-1. Start dev server
+#### Start dev server
 
 ```sh
 vercel dev
