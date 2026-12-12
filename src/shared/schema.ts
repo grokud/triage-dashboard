@@ -50,10 +50,19 @@ export const CreateTicketSchema = z.object({
   tags: z.array(z.string().trim().min(1).max(24)).max(8).default([]),
 });
 
-export const UpdateTicketSchema = CreateTicketSchema.partial().refine(
-  (data) => Object.keys(data).length > 0,
-  { message: "At least one field must be provided for update" },
-);
+export const UpdateTicketSchema = z
+  .object({
+    title: ticketFields.title,
+    description: ticketFields.description,
+    status: ticketFields.status,
+    priority: ticketFields.priority,
+    assignee: ticketFields.assignee,
+    tags: ticketFields.tags,
+  })
+  .partial()
+  .refine((data) => Object.keys(data).length > 0, {
+    message: "At least one field must be provided for update",
+  });
 
 export const TicketListResponseSchema = z.object({
   tickets: z.array(TicketSchema),
