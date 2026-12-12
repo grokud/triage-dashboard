@@ -28,4 +28,4 @@ pnpm i -g vercel
 vercel dev
 ```
 
-      The app listens on [http://localhost:3000/](http://localhost:3000/)
+The app listens on [http://localhost:3000/](http://localhost:3000/)
