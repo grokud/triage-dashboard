@@ -1,32 +1,31 @@
-# React + TypeScript + Vite
+# Incident & Sprint Triage Dashboard
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+The project tries to mimic a typical workflow that team of engineers developing client-facing products organize and ship fixes to incidents, triages and issues reported from users.
 
-Currently, two official plugins are available:
+## Prerequisities
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- [pnpm](https://pnpm.io/)
+- [vite 8.4.0](https://vite.dev/)
+- [typescript 7.0.2](https://www.typescriptlang.org/)
+- [react 19.3.1](https://react.dev/)
+- [zod 4.6.7](https://zod.dev/)
+- [vercel cli](https://vercel.com/docs/cli)
 
-## React Compiler
+## Run locally
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+1. Installation
 
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```sh
+git clone git@github.com:grokud/triage-dashboard.git
+cd triage-dashboard
+pnpm install
+pnpm i -g vercel
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+1. Start dev server
+
+```sh
+vercel dev
+```
+
+      The app listens on [http://localhost:3000/](http://localhost:3000/)
