@@ -209,6 +209,12 @@ function App() {
           )}
         </>
       )}
+
+      <CreateTicketModal
+        isOpen={isCreateOpen}
+        onClose={closeCreateModal}
+        onCreated={handleTicketCreated}
+      />
     </AppShell>
   );
 }
