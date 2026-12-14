@@ -6,6 +6,7 @@ import { TableSkeleton } from "./components/skeletons.tsx";
 import { ErrorBanner, EmptyState } from "./components/stateBanners.tsx";
 import { TriageTable } from "./components/TriageTable.tsx";
 import type { Ticket, TicketStatus } from "./shared/schema.ts";
+import { CreateTicketModal } from "./components/createTicketModal.tsx";
 
 type LoadResult =
   | {
