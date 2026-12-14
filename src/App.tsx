@@ -144,14 +144,29 @@ function App() {
     }
   };
 
+  const openCreateModal = () => {
+    setMutationError(null);
+    setIsCreateOpen(true);
+  };
+
+  const closeCreateModal = () => {
+    setIsCreateOpen(false);
+  };
+
+  const handleTicketCreated = (createdTicket: Ticket) => {
+    setTickets((prevTickets) => [createdTicket, ...prevTickets]);
+    setLoadResult({
+      requestKey,
+      status: "success",
+    });
+    setIsCreateOpen(false);
+  };
+
   return (
     <AppShell
       activeView={activeView}
       onViewChange={handleViewChange}
-      onCreateClick={() => {
-        // Replace with creatTicketModal
-        window.alert("creatTicketModal will be build");
-      }}
+      onCreateClick={openCreateModal}
       simulateFail={shouldSimulateFail}
       onToggleSimulateFail={() => setSimulateFail((prev) => !prev)}
     >
