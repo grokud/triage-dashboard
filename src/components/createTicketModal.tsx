@@ -49,11 +49,18 @@ export function CreateTicketModal({ isOpen, onClose, onCreated }: CreateTicketMo
 
   if (!isOpen) return null;
 
-  const parseTags = (tags: string) =>
-    tags
+  const parseTags = (tags: unknown): string[] => {
+    if (Array.isArray(tags)) {
+      return tags.filter((tag): tag is string => typeof tag === "string");
+    }
+    if (typeof tags !== "string") {
+      return [];
+    }
+    return tags
       .split(",")
       .map((tag) => tag.trim())
       .filter((tag) => tag !== "");
+  };
 
   const onSubmit: SubmitHandler<CreateTicketParsed> = async (data) => {
     setSubmitError(null);
