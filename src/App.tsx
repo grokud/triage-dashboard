@@ -183,7 +183,9 @@ function App() {
         <ErrorBanner error={loadError} onRetry={handleRetry} />
       )}
 
-      {loadState === "success" && tickets.length === 0 && <EmptyState variant="no-data" />}
+      {loadState === "success" && tickets.length === 0 && (
+        <EmptyState variant="no-data" onCreateTicket={openCreateModal} />
+      )}
 
       {loadState === "success" && tickets.length > 0 && (
         <>
