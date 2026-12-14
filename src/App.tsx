@@ -34,6 +34,7 @@ function App() {
   const [activeView, setActiveView] = useState<WorkspaceView>(getWorkspaceView);
   const [simulateFail, setSimulateFail] = useState(false);
   const [retryCount, setRetryCount] = useState(0);
+  const [isCreateOpen, setIsCreateOpen] = useState(false);
 
   const shouldSimulateFail = import.meta.env.DEV && simulateFail;
 
