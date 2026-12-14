@@ -51,7 +51,7 @@ export function CreateTicketModal({ isOpen, onClose, onCreated }: CreateTicketMo
 
   const parseTags = (tags: unknown): string[] => {
     if (Array.isArray(tags)) {
-      return tags.filter((tag): tag is string => typeof tag === "string");
+      return tags.filter((tag: unknown): tag is string => typeof tag === "string");
     }
     if (typeof tags !== "string") {
       return [];
@@ -203,7 +203,8 @@ export function CreateTicketModal({ isOpen, onClose, onCreated }: CreateTicketMo
               id="ticket-assignee"
               type="text"
               {...register("assignee", {
-                setValueAs: (assignee: string) => {
+                setValueAs: (assignee: unknown) => {
+                  if (typeof assignee !== "string") return null;
                   const trimmed = assignee.trim();
                   return trimmed === "" ? null : trimmed;
                 },
