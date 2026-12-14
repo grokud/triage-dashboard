@@ -15,11 +15,7 @@ interface CreateTicketModalProps {
   onCreated: (newTicket: Ticket) => void;
 }
 
-export default function CreateTicketModal({
-  isOpen,
-  onClose,
-  onCreated,
-}: CreateTicketModalProps) {
+export function CreateTicketModal({ isOpen, onClose, onCreated }: CreateTicketModalProps) {
   const [submitError, setSubmitError] = useState<string | null>(null);
 
   const {
@@ -236,7 +232,10 @@ export default function CreateTicketModal({
           </div>
 
           {submitError && (
-            <p role="alert" className="rounded-lg border border-rose-500/30 bg-rose-950/30 px-3 py-2 text-sm text-rose-200">
+            <p
+              role="alert"
+              className="rounded-lg border border-rose-500/30 bg-rose-950/30 px-3 py-2 text-sm text-rose-200"
+            >
               {submitError}
             </p>
           )}
