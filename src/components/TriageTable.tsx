@@ -84,7 +84,6 @@ export function TriageTable({
                   <select
                     aria-label={`Priority for ${ticket.id}`}
                     value={ticket.priority}
-                    disabled={isUpdating}
                     onChange={(event) => {
                       const nextPriority = TICKET_PRIORITY.find(
                         (priority) => priority === event.currentTarget.value,
@@ -117,7 +116,6 @@ export function TriageTable({
                   <select
                     aria-label={`Status for ${ticket.id}`}
                     value={ticket.status}
-                    disabled={isUpdating}
                     onChange={(event) => {
                       const nextStatus = TICKET_STATUS.find(
                         (status) => status === event.currentTarget.value,
