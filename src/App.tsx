@@ -5,7 +5,7 @@ import { MetricsBar } from "./components/MetricsBar.tsx";
 import { TableSkeleton } from "./components/skeletons.tsx";
 import { ErrorBanner, EmptyState } from "./components/stateBanners.tsx";
 import { TriageTable } from "./components/TriageTable.tsx";
-import type { Ticket, TicketStatus } from "./shared/schema.ts";
+import type { Ticket, TicketPriority, TicketStatus } from "./shared/schema.ts";
 import { CreateTicketModal } from "./components/createTicketModal.tsx";
 
 type LoadResult =
@@ -115,6 +115,36 @@ function App() {
     setRetryCount((count) => count + 1);
   }, []);
 
+  const handlePriorityChange = async (
+    ticketId: string,
+    nextPriority: TicketPriority,
+  ): Promise<void> => {
+    if (pendingIds.has(ticketId)) {
+      return;
+    }
+
+    setMutationError(null);
+    setPendingIds((prev) => new Set(prev).add(ticketId));
+
+    try {
+      const updated = await updateTicket(
+        ticketId,
+        { priority: nextPriority },
+        { simulateFail: shouldSimulateFail },
+      );
+
+      setTickets((prev) => prev.map((ticket) => (ticket.id === ticketId ? updated : ticket)));
+    } catch (err: unknown) {
+      setMutationError(err instanceof Error ? err : new Error("Failed to update ticket priority"));
+    } finally {
+      setPendingIds((prev) => {
+        const next = new Set(prev);
+        next.delete(ticketId);
+        return next;
+      });
+    }
+  };
+
   // update waits for server confirmation
   const handleStatusChange = async (ticketId: string, nextStatus: TicketStatus): Promise<void> => {
     // prevent concurrent updates for the same ticket
@@ -194,6 +224,7 @@ function App() {
               tickets={tickets}
               pendingIds={pendingIds}
               onStatusChange={handleStatusChange}
+              onPriorityChange={handlePriorityChange}
             />
           ) : (
             <div className="rounded-xl border border-dashed border-slate-800 bg-slate-900/30 p-12 text-center text-sm text-slate-400">
