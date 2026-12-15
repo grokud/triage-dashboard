@@ -6,6 +6,7 @@ import { TableSkeleton } from "./components/skeletons.tsx";
 import { ErrorBanner, EmptyState } from "./components/stateBanners.tsx";
 import { TriageTable } from "./components/TriageTable.tsx";
 import type { Ticket, TicketStatus } from "./shared/schema.ts";
+import { CreateTicketModal } from "./components/createTicketModal.tsx";
 
 type LoadResult =
   | {
@@ -33,6 +34,7 @@ function App() {
   const [activeView, setActiveView] = useState<WorkspaceView>(getWorkspaceView);
   const [simulateFail, setSimulateFail] = useState(false);
   const [retryCount, setRetryCount] = useState(0);
+  const [isCreateOpen, setIsCreateOpen] = useState(false);
 
   const shouldSimulateFail = import.meta.env.DEV && simulateFail;
 
@@ -142,14 +144,29 @@ function App() {
     }
   };
 
+  const openCreateModal = () => {
+    setMutationError(null);
+    setIsCreateOpen(true);
+  };
+
+  const closeCreateModal = () => {
+    setIsCreateOpen(false);
+  };
+
+  const handleTicketCreated = (createdTicket: Ticket) => {
+    setTickets((prevTickets) => [createdTicket, ...prevTickets]);
+    setLoadResult({
+      requestKey,
+      status: "success",
+    });
+    setIsCreateOpen(false);
+  };
+
   return (
     <AppShell
       activeView={activeView}
       onViewChange={handleViewChange}
-      onCreateClick={() => {
-        // Replace with creatTicketModal
-        window.alert("creatTicketModal will be build");
-      }}
+      onCreateClick={openCreateModal}
       simulateFail={shouldSimulateFail}
       onToggleSimulateFail={() => setSimulateFail((prev) => !prev)}
     >
@@ -166,7 +183,9 @@ function App() {
         <ErrorBanner error={loadError} onRetry={handleRetry} />
       )}
 
-      {loadState === "success" && tickets.length === 0 && <EmptyState variant="no-data" />}
+      {loadState === "success" && tickets.length === 0 && (
+        <EmptyState variant="no-data" onCreateTicket={openCreateModal} />
+      )}
 
       {loadState === "success" && tickets.length > 0 && (
         <>
@@ -190,6 +209,12 @@ function App() {
           )}
         </>
       )}
+
+      <CreateTicketModal
+        isOpen={isCreateOpen}
+        onClose={closeCreateModal}
+        onCreated={handleTicketCreated}
+      />
     </AppShell>
   );
 }
