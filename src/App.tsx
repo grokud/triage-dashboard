@@ -36,7 +36,25 @@ function App() {
   const [retryCount, setRetryCount] = useState(0);
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const mutationVersions = useRef(new Map<string, number>());
+  const pendingCounts = useRef(new Map<string, number>());
+  const confirmedTickets = useRef(new Map<string, Ticket>());
   const shouldSimulateFail = import.meta.env.DEV && simulateFail;
+
+  const beginPending = (ticketId: string) => {
+    pendingCounts.current.set(ticketId, (pendingCounts.current.get(ticketId) ?? 0) + 1);
+    setPendingIds(new Set(pendingCounts.current.keys()));
+  };
+
+  const endPending = (ticketId: string) => {
+    const count = pendingCounts.current.get(ticketId) ?? 0;
+    if (count <= 1) {
+      pendingCounts.current.delete(ticketId);
+      mutationVersions.current.delete(ticketId);
+    } else {
+      pendingCounts.current.set(ticketId, count - 1);
+    }
+    setPendingIds(new Set(pendingCounts.current.keys()));
+  };
 
   // Identify the currently requested data.
   const requestKey = `${retryCount}:${shouldSimulateFail}`;
