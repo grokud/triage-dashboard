@@ -130,7 +130,13 @@ function App() {
 
     setTickets((prev) =>
       prev.map((ticket) =>
-        ticket.id === ticketId ? { ...ticket, priority: nextPriority } : ticket,
+        ticket.id === ticketId
+          ? {
+              ...ticket,
+              priority: nextPriority,
+              updatedAt: new Date().toISOString(),
+            }
+          : ticket,
       ),
     );
 
