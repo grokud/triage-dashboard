@@ -164,8 +164,18 @@ function App() {
       return;
     }
 
+    const previous = tickets.find((ticket) => ticket.id === ticketId);
+    if (!previous) return;
+
+    const version = (mutationVersions.current.get(ticketId) ?? 0) + 1;
+    mutationVersions.current.set(ticketId, version);
+
     setMutationError(null);
     setPendingIds((prev) => new Set(prev).add(ticketId));
+
+    setTickets((prev) =>
+      prev.map((ticket) => (ticket.id === ticketId ? { ...ticket, status: nextStatus } : ticket)),
+    );
 
     try {
       const updated = await updateTicket(
@@ -174,8 +184,13 @@ function App() {
         { simulateFail: shouldSimulateFail },
       );
 
+      if (mutationVersions.current.get(ticketId) !== version) return;
       setTickets((prev) => prev.map((ticket) => (ticket.id === ticketId ? updated : ticket)));
     } catch (err: unknown) {
+      if (mutationVersions.current.get(ticketId) !== version) return;
+      if (mutationVersions.current.get(ticketId) !== version) return;
+      setTickets((prev) => prev.map((ticket) => (ticket.id === ticketId ? previous : ticket)));
+
       setMutationError(err instanceof Error ? err : new Error("Failed to update ticket status"));
     } finally {
       setPendingIds((prev) => {
