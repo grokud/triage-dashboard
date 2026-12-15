@@ -36,7 +36,25 @@ function App() {
   const [retryCount, setRetryCount] = useState(0);
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const mutationVersions = useRef(new Map<string, number>());
+  const pendingCounts = useRef(new Map<string, number>());
+  const confirmedTickets = useRef(new Map<string, Ticket>());
   const shouldSimulateFail = import.meta.env.DEV && simulateFail;
+
+  const beginPending = (ticketId: string) => {
+    pendingCounts.current.set(ticketId, (pendingCounts.current.get(ticketId) ?? 0) + 1);
+    setPendingIds(new Set(pendingCounts.current.keys()));
+  };
+
+  const endPending = (ticketId: string) => {
+    const count = pendingCounts.current.get(ticketId) ?? 0;
+    if (count <= 1) {
+      pendingCounts.current.delete(ticketId);
+      mutationVersions.current.delete(ticketId);
+    } else {
+      pendingCounts.current.set(ticketId, count - 1);
+    }
+    setPendingIds(new Set(pendingCounts.current.keys()));
+  };
 
   // Identify the currently requested data.
   const requestKey = `${retryCount}:${shouldSimulateFail}`;
@@ -85,6 +103,7 @@ function App() {
         if (controller.signal.aborted) return;
 
         setTickets(data);
+        confirmedTickets.current = new Map(data.map((ticket) => [ticket.id, ticket]));
         setLoadResult({
           requestKey,
           status: "success",
@@ -126,7 +145,7 @@ function App() {
     mutationVersions.current.set(ticketId, version);
 
     setMutationError(null);
-    setPendingIds((prev) => new Set(prev).add(ticketId));
+    beginPending(ticketId);
 
     setTickets((prev) =>
       prev.map((ticket) =>
@@ -147,19 +166,17 @@ function App() {
         { simulateFail: shouldSimulateFail },
       );
 
+      confirmedTickets.current.set(ticketId, updated);
       if (mutationVersions.current.get(ticketId) !== version) return;
       setTickets((prev) => prev.map((ticket) => (ticket.id === ticketId ? updated : ticket)));
     } catch (err: unknown) {
       if (mutationVersions.current.get(ticketId) !== version) return;
-      setTickets((prev) => prev.map((ticket) => (ticket.id === ticketId ? previous : ticket)));
+      const rollbackTicket = confirmedTickets.current.get(ticketId) ?? previous;
+      setTickets((prev) => prev.map((ticket) => (ticket.id === ticketId ? rollbackTicket : ticket)));
 
       setMutationError(err instanceof Error ? err : new Error("Failed to update ticket priority"));
     } finally {
-      setPendingIds((prev) => {
-        const next = new Set(prev);
-        next.delete(ticketId);
-        return next;
-      });
+      endPending(ticketId);
     }
   };
 
@@ -171,10 +188,18 @@ function App() {
     mutationVersions.current.set(ticketId, version);
 
     setMutationError(null);
-    setPendingIds((prev) => new Set(prev).add(ticketId));
+    beginPending(ticketId);
 
     setTickets((prev) =>
-      prev.map((ticket) => (ticket.id === ticketId ? { ...ticket, status: nextStatus } : ticket)),
+      prev.map((ticket) =>
+        ticket.id === ticketId
+          ? {
+              ...ticket,
+              status: nextStatus,
+              updatedAt: new Date().toISOString(),
+            }
+          : ticket,
+      ),
     );
 
     try {
@@ -184,20 +209,17 @@ function App() {
         { simulateFail: shouldSimulateFail },
       );
 
+      confirmedTickets.current.set(ticketId, updated);
       if (mutationVersions.current.get(ticketId) !== version) return;
       setTickets((prev) => prev.map((ticket) => (ticket.id === ticketId ? updated : ticket)));
     } catch (err: unknown) {
       if (mutationVersions.current.get(ticketId) !== version) return;
-      if (mutationVersions.current.get(ticketId) !== version) return;
-      setTickets((prev) => prev.map((ticket) => (ticket.id === ticketId ? previous : ticket)));
+      const rollbackTicket = confirmedTickets.current.get(ticketId) ?? previous;
+      setTickets((prev) => prev.map((ticket) => (ticket.id === ticketId ? rollbackTicket : ticket)));
 
       setMutationError(err instanceof Error ? err : new Error("Failed to update ticket status"));
     } finally {
-      setPendingIds((prev) => {
-        const next = new Set(prev);
-        next.delete(ticketId);
-        return next;
-      });
+      endPending(ticketId);
     }
   };
 
@@ -211,6 +233,7 @@ function App() {
   };
 
   const handleTicketCreated = (createdTicket: Ticket) => {
+    confirmedTickets.current.set(createdTicket.id, createdTicket);
     setTickets((prevTickets) => [createdTicket, ...prevTickets]);
     setLoadResult({
       requestKey,
