@@ -163,13 +163,7 @@ function App() {
     }
   };
 
-  // update waits for server confirmation
   const handleStatusChange = async (ticketId: string, nextStatus: TicketStatus): Promise<void> => {
-    // prevent concurrent updates for the same ticket
-    if (pendingIds.has(ticketId)) {
-      return;
-    }
-
     const previous = tickets.find((ticket) => ticket.id === ticketId);
     if (!previous) return;
 
