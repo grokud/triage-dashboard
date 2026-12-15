@@ -1,11 +1,11 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, useRef } from "react";
 import { fetchTickets, updateTicket } from "./lib/client.ts";
 import { AppShell, type WorkspaceView } from "./components/AppShell.tsx";
 import { MetricsBar } from "./components/MetricsBar.tsx";
 import { TableSkeleton } from "./components/skeletons.tsx";
 import { ErrorBanner, EmptyState } from "./components/stateBanners.tsx";
 import { TriageTable } from "./components/TriageTable.tsx";
-import type { Ticket, TicketStatus } from "./shared/schema.ts";
+import type { Ticket, TicketPriority, TicketStatus } from "./shared/schema.ts";
 import { CreateTicketModal } from "./components/createTicketModal.tsx";
 
 type LoadResult =
@@ -35,7 +35,7 @@ function App() {
   const [simulateFail, setSimulateFail] = useState(false);
   const [retryCount, setRetryCount] = useState(0);
   const [isCreateOpen, setIsCreateOpen] = useState(false);
-
+  const mutationVersions = useRef(new Map<string, number>());
   const shouldSimulateFail = import.meta.env.DEV && simulateFail;
 
   // Identify the currently requested data.
@@ -115,15 +115,67 @@ function App() {
     setRetryCount((count) => count + 1);
   }, []);
 
-  // update waits for server confirmation
-  const handleStatusChange = async (ticketId: string, nextStatus: TicketStatus): Promise<void> => {
-    // prevent concurrent updates for the same ticket
-    if (pendingIds.has(ticketId)) {
-      return;
-    }
+  const handlePriorityChange = async (
+    ticketId: string,
+    nextPriority: TicketPriority,
+  ): Promise<void> => {
+    const previous = tickets.find((ticket) => ticket.id === ticketId);
+    if (!previous) return;
+
+    const version = (mutationVersions.current.get(ticketId) ?? 0) + 1;
+    mutationVersions.current.set(ticketId, version);
 
     setMutationError(null);
     setPendingIds((prev) => new Set(prev).add(ticketId));
+
+    setTickets((prev) =>
+      prev.map((ticket) =>
+        ticket.id === ticketId
+          ? {
+              ...ticket,
+              priority: nextPriority,
+              updatedAt: new Date().toISOString(),
+            }
+          : ticket,
+      ),
+    );
+
+    try {
+      const updated = await updateTicket(
+        ticketId,
+        { priority: nextPriority },
+        { simulateFail: shouldSimulateFail },
+      );
+
+      if (mutationVersions.current.get(ticketId) !== version) return;
+      setTickets((prev) => prev.map((ticket) => (ticket.id === ticketId ? updated : ticket)));
+    } catch (err: unknown) {
+      if (mutationVersions.current.get(ticketId) !== version) return;
+      setTickets((prev) => prev.map((ticket) => (ticket.id === ticketId ? previous : ticket)));
+
+      setMutationError(err instanceof Error ? err : new Error("Failed to update ticket priority"));
+    } finally {
+      setPendingIds((prev) => {
+        const next = new Set(prev);
+        next.delete(ticketId);
+        return next;
+      });
+    }
+  };
+
+  const handleStatusChange = async (ticketId: string, nextStatus: TicketStatus): Promise<void> => {
+    const previous = tickets.find((ticket) => ticket.id === ticketId);
+    if (!previous) return;
+
+    const version = (mutationVersions.current.get(ticketId) ?? 0) + 1;
+    mutationVersions.current.set(ticketId, version);
+
+    setMutationError(null);
+    setPendingIds((prev) => new Set(prev).add(ticketId));
+
+    setTickets((prev) =>
+      prev.map((ticket) => (ticket.id === ticketId ? { ...ticket, status: nextStatus } : ticket)),
+    );
 
     try {
       const updated = await updateTicket(
@@ -132,8 +184,13 @@ function App() {
         { simulateFail: shouldSimulateFail },
       );
 
+      if (mutationVersions.current.get(ticketId) !== version) return;
       setTickets((prev) => prev.map((ticket) => (ticket.id === ticketId ? updated : ticket)));
     } catch (err: unknown) {
+      if (mutationVersions.current.get(ticketId) !== version) return;
+      if (mutationVersions.current.get(ticketId) !== version) return;
+      setTickets((prev) => prev.map((ticket) => (ticket.id === ticketId ? previous : ticket)));
+
       setMutationError(err instanceof Error ? err : new Error("Failed to update ticket status"));
     } finally {
       setPendingIds((prev) => {
@@ -194,6 +251,7 @@ function App() {
               tickets={tickets}
               pendingIds={pendingIds}
               onStatusChange={handleStatusChange}
+              onPriorityChange={handlePriorityChange}
             />
           ) : (
             <div className="rounded-xl border border-dashed border-slate-800 bg-slate-900/30 p-12 text-center text-sm text-slate-400">

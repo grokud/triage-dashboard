@@ -1,13 +1,25 @@
-import { TICKET_STATUS, type Ticket, type TicketStatus } from "../shared/schema.ts";
+import {
+  TICKET_STATUS,
+  TICKET_PRIORITY,
+  type Ticket,
+  type TicketStatus,
+  type TicketPriority,
+} from "../shared/schema.ts";
 import { STATUS_META, PRIORITY_META, formatRelativeTime } from "../utils/format.ts";
 
 interface TriageTableProps {
   tickets: Ticket[];
   pendingIds: Set<string>;
   onStatusChange: (ticketId: string, nextStatus: TicketStatus) => void;
+  onPriorityChange: (ticketId: string, nextPriority: TicketPriority) => void;
 }
 
-export function TriageTable({ tickets, pendingIds, onStatusChange }: TriageTableProps) {
+export function TriageTable({
+  tickets,
+  pendingIds,
+  onStatusChange,
+  onPriorityChange,
+}: TriageTableProps) {
   return (
     <div className="overflow-x-auto rounded-xl border border-slate-800 bg-slate-900/50 shadow-sm">
       <table className="w-full min-w-195 border-collapse text-left text-sm">
@@ -69,15 +81,34 @@ export function TriageTable({ tickets, pendingIds, onStatusChange }: TriageTable
 
                 {/* Priority */}
                 <td className="whitespace-nowrap px-4 py-3.5">
-                  <span
-                    className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-medium ${priorityMeta.badgeClass}`}
+                  <select
+                    aria-label={`Priority for ${ticket.id}`}
+                    value={ticket.priority}
+                    onChange={(event) => {
+                      const nextPriority = TICKET_PRIORITY.find(
+                        (priority) => priority === event.currentTarget.value,
+                      );
+
+                      if (nextPriority !== undefined) {
+                        onPriorityChange(ticket.id, nextPriority);
+                      }
+                    }}
+                    className={`rounded-lg border px-2.5 py-1 text-xs font-medium transition focus-visible:border-indigo-500 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-indigo-500 ${
+                      priorityMeta.badgeClass
+                    } ${isUpdating ? "cursor-wait opacity-50" : "cursor-pointer"}`}
                   >
-                    <span
-                      aria-hidden="true"
-                      className={`h-1.5 w-1.5 rounded-full ${priorityMeta.dotClass}`}
-                    />
-                    {priorityMeta.label}
-                  </span>
+                    {TICKET_PRIORITY.map((priority) => (
+                      <option key={priority} value={priority}>
+                        {PRIORITY_META[priority].label}
+                      </option>
+                    ))}
+                  </select>
+
+                  {isUpdating && (
+                    <span className="sr-only" role="status">
+                      Updating priority for {ticket.id}
+                    </span>
+                  )}
                 </td>
 
                 {/* Status */}
@@ -85,7 +116,6 @@ export function TriageTable({ tickets, pendingIds, onStatusChange }: TriageTable
                   <select
                     aria-label={`Status for ${ticket.id}`}
                     value={ticket.status}
-                    disabled={isUpdating}
                     onChange={(event) => {
                       const nextStatus = TICKET_STATUS.find(
                         (status) => status === event.currentTarget.value,
