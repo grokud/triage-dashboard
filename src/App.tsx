@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, useRef } from "react";
 import { fetchTickets, updateTicket } from "./lib/client.ts";
 import { AppShell, type WorkspaceView } from "./components/AppShell.tsx";
 import { MetricsBar } from "./components/MetricsBar.tsx";
@@ -35,7 +35,7 @@ function App() {
   const [simulateFail, setSimulateFail] = useState(false);
   const [retryCount, setRetryCount] = useState(0);
   const [isCreateOpen, setIsCreateOpen] = useState(false);
-
+  const mutationVersions = useRef(new Map<string, number>());
   const shouldSimulateFail = import.meta.env.DEV && simulateFail;
 
   // Identify the currently requested data.
@@ -119,12 +119,20 @@ function App() {
     ticketId: string,
     nextPriority: TicketPriority,
   ): Promise<void> => {
-    if (pendingIds.has(ticketId)) {
-      return;
-    }
+    const previous = tickets.find((ticket) => ticket.id === ticketId);
+    if (!previous) return;
+
+    const version = (mutationVersions.current.get(ticketId) ?? 0) + 1;
+    mutationVersions.current.set(ticketId, version);
 
     setMutationError(null);
     setPendingIds((prev) => new Set(prev).add(ticketId));
+
+    setTickets((prev) =>
+      prev.map((ticket) =>
+        ticket.id === ticketId ? { ...ticket, priority: nextPriority } : ticket,
+      ),
+    );
 
     try {
       const updated = await updateTicket(
@@ -133,8 +141,12 @@ function App() {
         { simulateFail: shouldSimulateFail },
       );
 
+      if (mutationVersions.current.get(ticketId) !== version) return;
       setTickets((prev) => prev.map((ticket) => (ticket.id === ticketId ? updated : ticket)));
     } catch (err: unknown) {
+      if (mutationVersions.current.get(ticketId) !== version) return;
+      setTickets((prev) => prev.map((ticket) => (ticket.id === ticketId ? previous : ticket)));
+
       setMutationError(err instanceof Error ? err : new Error("Failed to update ticket priority"));
     } finally {
       setPendingIds((prev) => {
