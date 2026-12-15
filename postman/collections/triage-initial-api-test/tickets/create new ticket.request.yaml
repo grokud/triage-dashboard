@@ -1,0 +1,16 @@
+$kind: http-request
+description: ""
+url: "{{baseUrl}}/api/tickets"
+method: POST
+body:
+  type: json
+  content: |-
+    {
+        "title": "server down",
+        "description": "getting the site is under maintainence for short time",
+        "statsu": "triage",
+        "priority": "medium",
+        "assignee": "kyne",
+        "tags": ["servcie", "server"]
+    }
+order: 6000
