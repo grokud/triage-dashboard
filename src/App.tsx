@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, useRef } from "react";
+import { useCallback, useEffect, useMemo, useState, useRef } from "react";
 import { fetchTickets, updateTicket } from "./lib/client.ts";
 import { AppShell, type WorkspaceView } from "./components/AppShell.tsx";
 import { MetricsBar } from "./components/MetricsBar.tsx";
