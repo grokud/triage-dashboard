@@ -1,6 +1,18 @@
 # Incident & Sprint Triage Dashboard
 
-The project tries to mimic a typical workflow that team of engineers developing client-facing products organize and ship fixes to incidents, triages and issues reported from users.
+<!--toc:start-->
+
+- [Incident & Sprint Triage Dashboard](#incident-sprint-triage-dashboard)
+  - [Prerequisities](#prerequisities)
+  - [Run locally](#run-locally)
+    - [Installation](#installation)
+    - [Start dev server](#start-dev-server)
+
+<!--toc:end-->
+
+The project tries to mimic a typical workflow that team of engineers
+developing client-facing products organize and ship fixes to incidents,
+triages and issues reported from users.
 
 ## Prerequisities
 
@@ -13,7 +25,7 @@ The project tries to mimic a typical workflow that team of engineers developing 
 
 ## Run locally
 
-#### Installation
+### Installation
 
 ```sh
 git clone git@github.com:grokud/triage-dashboard.git
@@ -22,7 +34,7 @@ pnpm install
 pnpm i -g vercel
 ```
 
-#### Start dev server
+### Start dev server
 
 ```sh
 vercel dev
