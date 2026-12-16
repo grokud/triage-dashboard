@@ -39,6 +39,31 @@ function App() {
   const pendingCounts = useRef(new Map<string, number>());
   const confirmedTickets = useRef(new Map<string, Ticket>());
   const shouldSimulateFail = import.meta.env.DEV && simulateFail;
+  const [search, setSearch] = useState("");
+  const [delayedSearch, setDelayedSearch] = useState("");
+
+  const normalizedQuery = delayedSearch.trim().toLowerCase();
+
+  const filteredTickets = useMemo(() => {
+    if (!normalizedQuery) return tickets;
+
+    return tickets.filter((ticket) =>
+      [
+        ticket.id,
+        ticket.title,
+        ticket.description,
+        ticket.assignee ?? "",
+        ticket.status,
+        ticket.priority,
+        ...ticket.tags,
+      ].some((value) => value.toLowerCase().includes(normalizedQuery)),
+    );
+  }, [tickets, normalizedQuery]);
+
+  const clearSearch = () => {
+    setSearch("");
+    setDelayedSearch("");
+  };
 
   const beginPending = (ticketId: string) => {
     pendingCounts.current.set(ticketId, (pendingCounts.current.get(ticketId) ?? 0) + 1);
@@ -74,6 +99,16 @@ function App() {
 
     return () => window.removeEventListener("popstate", handlePopState);
   }, []);
+
+  useEffect(() => {
+    const timerId = window.setTimeout(() => {
+      setDelayedSearch(search);
+    }, 200);
+
+    return () => {
+      window.clearTimeout(timerId);
+    };
+  }, [search]);
 
   // update the URL and React state when the user selects view
   const handleViewChange = useCallback((view: WorkspaceView) => {
@@ -172,7 +207,9 @@ function App() {
     } catch (err: unknown) {
       if (mutationVersions.current.get(ticketId) !== version) return;
       const rollbackTicket = confirmedTickets.current.get(ticketId) ?? previous;
-      setTickets((prev) => prev.map((ticket) => (ticket.id === ticketId ? rollbackTicket : ticket)));
+      setTickets((prev) =>
+        prev.map((ticket) => (ticket.id === ticketId ? rollbackTicket : ticket)),
+      );
 
       setMutationError(err instanceof Error ? err : new Error("Failed to update ticket priority"));
     } finally {
@@ -215,7 +252,9 @@ function App() {
     } catch (err: unknown) {
       if (mutationVersions.current.get(ticketId) !== version) return;
       const rollbackTicket = confirmedTickets.current.get(ticketId) ?? previous;
-      setTickets((prev) => prev.map((ticket) => (ticket.id === ticketId ? rollbackTicket : ticket)));
+      setTickets((prev) =>
+        prev.map((ticket) => (ticket.id === ticketId ? rollbackTicket : ticket)),
+      );
 
       setMutationError(err instanceof Error ? err : new Error("Failed to update ticket status"));
     } finally {
