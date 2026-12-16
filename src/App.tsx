@@ -302,31 +302,66 @@ function App() {
         <ErrorBanner error={loadError} onRetry={handleRetry} />
       )}
 
-      {loadState === "success" && tickets.length === 0 && (
-        <EmptyState variant="no-data" onCreateTicket={openCreateModal} />
+      {loadState === "success" && (
+        <div className="flex flex-wrap items-end gap-3">
+          <div className="min-w-64 flex-1">
+            <label
+              htmlFor="ticket-search"
+              className="mb-1 block text-xs font-medium text-slate-300"
+            >
+              Search Tickets
+            </label>
+            <input
+              id="ticket-search"
+              type="text"
+              value={search}
+              onChange={(event) => setSearch(event.currentTarget.value)}
+              placeholder="Search by ID, title, assignee, status, priority, or tag"
+              className="w-full rounded-lg border border-slate-800 bg-slate-950/60 px-3 py-2 text-sm text-slate-100 placeholder:text-slate-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400"
+            />
+          </div>
+          {search && (
+            <button
+              type="button"
+              onClick={clearSearch}
+              className="rounded-lg border border-slate-800 px-3 py-2 text-xs font-medium text-slate-300 hover:text-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400"
+            >
+              Clear
+            </button>
+          )}
+        </div>
       )}
 
-      {loadState === "success" && tickets.length > 0 && (
+      {loadState === "success" && (
         <>
-          {activeView === "table" ? (
-            <TriageTable
-              tickets={tickets}
-              pendingIds={pendingIds}
-              onStatusChange={handleStatusChange}
-              onPriorityChange={handlePriorityChange}
-            />
-          ) : (
-            <div className="rounded-xl border border-dashed border-slate-800 bg-slate-900/30 p-12 text-center text-sm text-slate-400">
-              Sprint Board view will be implemented. Switch back to{" "}
-              <button
-                type="button"
-                onClick={() => handleViewChange("table")}
-                className="font-medium text-indigo-400 underline hover:text-indigo-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400"
-              >
-                Table View
-              </button>
-            </div>
+          {tickets.length === 0 && !normalizedQuery && (
+            <EmptyState variant="no-data" onCreateTicket={openCreateModal} />
           )}
+
+          {normalizedQuery && filteredTickets.length === 0 && (
+            <EmptyState variant="no-result" onClearFilters={clearSearch} />
+          )}
+
+          {filteredTickets.length > 0 &&
+            (activeView === "table" ? (
+              <TriageTable
+                tickets={filteredTickets}
+                pendingIds={pendingIds}
+                onStatusChange={handleStatusChange}
+                onPriorityChange={handlePriorityChange}
+              />
+            ) : (
+              <div className="rounded-xl border border-dashed border-slate-800 bg-slate-900/30 p-12 text-center text-sm text-slate-400">
+                Sprint Board view will be implemented. Switch back to{" "}
+                <button
+                  type="button"
+                  onClick={() => handleViewChange("table")}
+                  className="font-medium text-indigo-400 underline hover:text-indigo-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400"
+                >
+                  Table View
+                </button>
+              </div>
+            ))}
         </>
       )}
 
