@@ -38,7 +38,7 @@ const PRIORITY_RANK: Record<TicketPriority, number> = {
 };
 const SORT_OPTIONS: readonly { value: SortOption; label: string }[] = [
   { value: "none", label: "Default order" },
-  { value: "priority-desc", label: "Priority: high to low" },
+  { value: "priority-desc", label: "Highest Priority" },
   { value: "updatedAt-desc", label: "Recently updated" },
   { value: "createdAt-desc", label: "Recently created" },
 ];
