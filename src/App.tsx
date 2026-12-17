@@ -29,6 +29,39 @@ type LoadResult =
 type StatusFilter = "all" | TicketStatus;
 type PriorityFilter = "all" | TicketPriority;
 
+type SortOption = "none" | "priority-desc" | "updatedAt-desc" | "createdAt-desc";
+const PRIORITY_RANK: Record<TicketPriority, number> = {
+  low: 1,
+  medium: 2,
+  high: 3,
+  critical: 4,
+};
+const SORT_OPTIONS: readonly { value: SortOption; label: string }[] = [
+  { value: "none", label: "Default order" },
+  { value: "priority-desc", label: "Priority: high to low" },
+  { value: "updatedAt-desc", label: "Recently updated" },
+  { value: "createdAt-desc", label: "Recently created" },
+];
+
+function compareTickets(first: Ticket, second: Ticket, option: SortOption): number {
+  if (option === "none") return 0;
+
+  const updatedDiff = Date.parse(second.updatedAt) - Date.parse(first.updatedAt);
+  const createdDiff = Date.parse(second.createdAt) - Date.parse(first.createdAt);
+
+  switch (option) {
+    case "priority-desc": {
+      const rankDiff = PRIORITY_RANK[second.priority] - PRIORITY_RANK[first.priority];
+      return rankDiff !== 0 ? rankDiff : updatedDiff || first.id.localeCompare(second.id);
+    }
+    case "updatedAt-desc":
+      return updatedDiff || createdDiff || first.id.localeCompare(second.id);
+    case "createdAt-desc":
+      return createdDiff || updatedDiff || first.id.localeCompare(second.id);
+    default:
+      return 0;
+  }
+}
 // Read active view from the URL
 function getWorkspaceView(): WorkspaceView {
   const params = new URLSearchParams(window.location.search);
@@ -53,6 +86,7 @@ function App() {
   const [delayedSearch, setDelayedSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
   const [priorityFilter, setPriorityFilter] = useState<PriorityFilter>("all");
+  const [sortBy, setSortBy] = useState<SortOption>("none");
 
   const normalizedQuery = delayedSearch.trim().toLowerCase();
 
@@ -91,6 +125,11 @@ function App() {
       }),
     [filteredTickets, statusFilter, priorityFilter],
   );
+
+  const sortedTickets = useMemo(() => {
+    if (sortBy === "none") return visibleTickets;
+    return [...visibleTickets].sort((first, second) => compareTickets(first, second, sortBy));
+  }, [visibleTickets, sortBy]);
 
   const beginPending = (ticketId: string) => {
     pendingCounts.current.set(ticketId, (pendingCounts.current.get(ticketId) ?? 0) + 1);
