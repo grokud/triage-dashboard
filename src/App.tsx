@@ -51,6 +51,8 @@ function App() {
   const shouldSimulateFail = import.meta.env.DEV && simulateFail;
   const [search, setSearch] = useState("");
   const [delayedSearch, setDelayedSearch] = useState("");
+  const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
+  const [priorityFilter, setPriorityFilter] = useState<PriorityFilter>("all");
 
   const normalizedQuery = delayedSearch.trim().toLowerCase();
 
