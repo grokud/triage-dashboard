@@ -347,13 +347,58 @@ function App() {
               className="w-full rounded-lg border border-slate-800 bg-slate-950/60 px-3 py-2 text-sm text-slate-100 placeholder:text-slate-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400"
             />
           </div>
-          {search && (
+
+          <div>
+            <label
+              htmlFor="filter-status"
+              className="mb-1 block text-xs font-medium text-slate-300"
+            >
+              Status
+            </label>
+            <select
+              id="filter-status"
+              value={statusFilter}
+              onChange={(event) => setStatusFilter(event.currentTarget.value as StatusFilter)}
+              className="rounded-lg border border-slate-800 bg-slate-950/60 px-3 py-2 text-sm text-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400"
+            >
+              <option value="all">All statuses</option>
+              {TICKET_STATUS.map((status) => (
+                <option key={status} value={status}>
+                  {STATUS_META[status].label}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div>
+            <label
+              htmlFor="filter-priority"
+              className="mb-1 block text-xs font-medium text-slate-300"
+            >
+              Priority
+            </label>
+            <select
+              id="filter-priority"
+              value={priorityFilter}
+              onChange={(event) => setPriorityFilter(event.currentTarget.value as PriorityFilter)}
+              className="rounded-lg border border-slate-800 bg-slate-950/60 px-3 py-2 text-sm text-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400"
+            >
+              <option value="all">All priorities</option>
+              {TICKET_PRIORITY.map((priority) => (
+                <option key={priority} value={priority}>
+                  {PRIORITY_META[priority].label}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          {hasActiveFilters && (
             <button
               type="button"
-              onClick={clearSearch}
+              onClick={clearFilters}
               className="rounded-lg border border-slate-800 px-3 py-2 text-xs font-medium text-slate-300 hover:text-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400"
             >
-              Clear
+              Clear filters
             </button>
           )}
         </div>
@@ -361,18 +406,18 @@ function App() {
 
       {loadState === "success" && (
         <>
-          {tickets.length === 0 && !normalizedQuery && (
+          {tickets.length === 0 && !hasActiveFilters && (
             <EmptyState variant="no-data" onCreateTicket={openCreateModal} />
           )}
 
-          {normalizedQuery && filteredTickets.length === 0 && (
-            <EmptyState variant="no-result" onClearFilters={clearSearch} />
+          {hasActiveFilters && visibleTickets.length === 0 && (
+            <EmptyState variant="no-result" onClearFilters={clearFilters} />
           )}
 
-          {filteredTickets.length > 0 &&
+          {visibleTickets.length > 0 &&
             (activeView === "table" ? (
               <TriageTable
-                tickets={filteredTickets}
+                tickets={visibleTickets}
                 pendingIds={pendingIds}
                 onStatusChange={handleStatusChange}
                 onPriorityChange={handlePriorityChange}
