@@ -5,7 +5,14 @@ import { MetricsBar } from "./components/MetricsBar.tsx";
 import { TableSkeleton } from "./components/skeletons.tsx";
 import { ErrorBanner, EmptyState } from "./components/stateBanners.tsx";
 import { TriageTable } from "./components/TriageTable.tsx";
-import type { Ticket, TicketPriority, TicketStatus } from "./shared/schema.ts";
+import {
+  TICKET_PRIORITY,
+  TICKET_STATUS,
+  type Ticket,
+  type TicketPriority,
+  type TicketStatus,
+} from "./shared/schema.ts";
+import { PRIORITY_META, STATUS_META } from "./utils/format.ts";
 import { CreateTicketModal } from "./components/createTicketModal.tsx";
 
 type LoadResult =
@@ -18,6 +25,9 @@ type LoadResult =
       status: "error";
       error: Error;
     };
+
+type StatusFilter = "all" | TicketStatus;
+type PriorityFilter = "all" | TicketPriority;
 
 // Read active view from the URL
 function getWorkspaceView(): WorkspaceView {
