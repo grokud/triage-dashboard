@@ -72,10 +72,25 @@ function App() {
     );
   }, [tickets, normalizedQuery]);
 
-  const clearSearch = () => {
+  const hasActiveFilters =
+    normalizedQuery.length > 0 || statusFilter !== "all" || priorityFilter !== "all";
+
+  const clearFilters = () => {
     setSearch("");
     setDelayedSearch("");
+    setStatusFilter("all");
+    setPriorityFilter("all");
   };
+
+  const visibleTickets = useMemo(
+    () =>
+      filteredTickets.filter((ticket) => {
+        if (statusFilter !== "all" && ticket.status !== statusFilter) return false;
+        if (priorityFilter !== "all" && ticket.priority !== priorityFilter) return false;
+        return true;
+      }),
+    [filteredTickets, statusFilter, priorityFilter],
+  );
 
   const beginPending = (ticketId: string) => {
     pendingCounts.current.set(ticketId, (pendingCounts.current.get(ticketId) ?? 0) + 1);
