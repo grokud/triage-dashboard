@@ -316,7 +316,7 @@ function App() {
       simulateFail={shouldSimulateFail}
       onToggleSimulateFail={() => setSimulateFail((prev) => !prev)}
     >
-      <MetricsBar tickets={tickets} />
+      <MetricsBar tickets={visibleTickets} />
 
       {mutationError && (
         <ErrorBanner error={mutationError} onDismiss={() => setMutationError(null)} />
