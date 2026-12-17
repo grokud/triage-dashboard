@@ -355,7 +355,7 @@ function App() {
       simulateFail={shouldSimulateFail}
       onToggleSimulateFail={() => setSimulateFail((prev) => !prev)}
     >
-      <MetricsBar tickets={visibleTickets} />
+      <MetricsBar tickets={sortedTickets} />
 
       {mutationError && (
         <ErrorBanner error={mutationError} onDismiss={() => setMutationError(null)} />
@@ -431,6 +431,24 @@ function App() {
             </select>
           </div>
 
+          <div>
+            <label htmlFor="ticket-sort" className="mb-1 block text-xs font-medium text-slate-300">
+              Sort by
+            </label>
+            <select
+              id="ticket-sort"
+              value={sortBy}
+              onChange={(event) => setSortBy(event.currentTarget.value as SortOption)}
+              className="rounded-lg border border-slate-800 bg-slate-950/60 px-3 py-2 text-sm text-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400"
+            >
+              {SORT_OPTIONS.map((option) => (
+                <option key={option.value} value={option.value}>
+                  {option.label}
+                </option>
+              ))}
+            </select>
+          </div>
+
           {hasActiveFilters && (
             <button
               type="button"
@@ -453,10 +471,10 @@ function App() {
             <EmptyState variant="no-result" onClearFilters={clearFilters} />
           )}
 
-          {visibleTickets.length > 0 &&
+          {sortedTickets.length > 0 &&
             (activeView === "table" ? (
               <TriageTable
-                tickets={visibleTickets}
+                tickets={sortedTickets}
                 pendingIds={pendingIds}
                 onStatusChange={handleStatusChange}
                 onPriorityChange={handlePriorityChange}
