@@ -147,7 +147,7 @@ export async function fetchTickets(options?: {
 
   const data = await request(`/api/tickets${query}`, TicketListResponseSchema, {
     method: "GET",
-    signal: options?.signal,
+    signal: options?.signal ?? null,
   });
 
   return data.tickets;
