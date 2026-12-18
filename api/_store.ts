@@ -1,8 +1,4 @@
-import type {
-  Ticket,
-  CreateTicketParsed,
-  UpdateTicketInput,
-} from "../src/shared/schema.ts";
+import type { Ticket, CreateTicketParsed, UpdateTicketInput } from "../src/shared/schema.ts";
 
 // realistic seed data to work with
 const INITIAL_TICKETS: Ticket[] = [
@@ -56,8 +52,7 @@ const INITIAL_TICKETS: Ticket[] = [
   },
   {
     id: "INC-1005",
-    title:
-      "Rate limiter returns 500 instead of 429 when Redis briefly disconnects",
+    title: "Rate limiter returns 500 instead of 429 when Redis briefly disconnects",
     description:
       "Fail-open behavior is missing in the API gateway middleware when the Redis cluster performs a failover.",
     status: "in_progress",
@@ -158,9 +153,7 @@ const globalForStore = globalThis as unknown as {
   nextTicketNumber?: number;
 };
 
-globalForStore.ticketStore ??= new Map(
-  INITIAL_TICKETS.map((ticket) => [ticket.id, ticket]),
-);
+globalForStore.ticketStore ??= new Map(INITIAL_TICKETS.map((ticket) => [ticket.id, ticket]));
 
 globalForStore.nextTicketNumber ??= 1013;
 
@@ -204,10 +197,7 @@ export function createTicket(input: CreateTicketParsed): Ticket {
 }
 
 // update parts of existing ticket
-export function updateTicket(
-  id: string,
-  patch: UpdateTicketInput,
-): Ticket | null {
+export function updateTicket(id: string, patch: UpdateTicketInput): Ticket | null {
   const existing = store.get(id);
   if (!existing) {
     return null;
