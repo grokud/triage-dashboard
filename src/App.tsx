@@ -114,6 +114,7 @@ function App() {
     setDelayedSearch("");
     setStatusFilter("all");
     setPriorityFilter("all");
+    setSortBy("none");
   };
 
   const visibleTickets = useMemo(
