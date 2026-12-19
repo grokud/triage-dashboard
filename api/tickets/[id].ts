@@ -3,10 +3,7 @@ import z from "zod";
 import { UpdateTicketSchema } from "../../src/shared/schema.ts";
 import { deleteTicket, simulateLatency, updateTicket } from "../_store.ts";
 
-export default async function handler(
-  req: VercelRequest,
-  res: VercelResponse,
-): Promise<void> {
+export default async function handler(req: VercelRequest, res: VercelResponse): Promise<void> {
   // Reject unsupported HTTP methods
   if (req.method !== "PATCH" && req.method !== "DELETE") {
     res.setHeader("Allow", "PATCH, DELETE");
@@ -69,7 +66,7 @@ export default async function handler(
   }
 
   // DELETE endpoint
-  if (req.method == "DELETE") {
+  if (req.method === "DELETE") {
     const deleted = deleteTicket(id);
 
     if (!deleted) {
