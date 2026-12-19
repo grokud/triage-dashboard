@@ -107,7 +107,10 @@ function App() {
   }, [tickets, normalizedQuery]);
 
   const hasActiveFilters =
-    normalizedQuery.length > 0 || statusFilter !== "all" || priorityFilter !== "all";
+    normalizedQuery.length > 0 ||
+    statusFilter !== "all" ||
+    priorityFilter !== "all" ||
+    sortBy !== "none";
 
   const clearFilters = () => {
     setSearch("");
